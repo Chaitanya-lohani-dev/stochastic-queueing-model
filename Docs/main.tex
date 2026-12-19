@@ -1,0 +1,888 @@
+\documentclass[aspectratio=169, 10pt]{beamer}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb, mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{graphs/}}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+
+% --- Theme & Color Palette (Matching October Presentation) ---
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.55cm, text margin right=0.55cm}
+
+\definecolor{NavyPrimary}{HTML}{1B365D}
+\definecolor{NavyDark}{HTML}{0F2342}
+\definecolor{AccentBlue}{HTML}{2B6CB0}
+\definecolor{CardBg}{HTML}{F7FAFC}
+\definecolor{CardBorder}{HTML}{CBD5E0}
+\definecolor{TakeawayBg}{HTML}{EBF4FF}
+\definecolor{TextDark}{HTML}{1A202C}
+\definecolor{TextMuted}{HTML}{4A5568}
+
+\setbeamercolor{normal text}{fg=TextDark}
+\setbeamercolor{frametitle}{fg=NavyPrimary, bg=white}
+\setbeamercolor{framesubtitle}{fg=TextMuted}
+\setbeamercolor{structure}{fg=NavyPrimary}
+
+% --- Fonts ---
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\footnotesize, series=\mdseries}
+
+% --- Inline Citation Tag Helper ---
+\newcommand{\rcite}[1]{\textcolor{AccentBlue}{\textbf{[#1]}}}
+\newcommand{\hcite}[1]{\textcolor{TakeawayBg}{\textbf{[#1]}}}
+
+% --- Custom Frame Title Template (Ultra-compact to prevent vertical overflow) ---
+\makeatletter
+\setbeamertemplate{frametitle}{%
+    \vspace{0.12cm}
+    \insertframetitle\par
+    \ifx\insertframesubtitle\@empty\else
+        \vspace{0.02cm}
+        {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}\insertframesubtitle\par}
+    \fi
+    \vspace{0.08cm}
+    {\color{AccentBlue}\hrule height 1.0pt}
+    \vspace{-0.14cm}
+}
+\makeatother
+
+% --- Custom Footer (Shyam Lal College | Stochastic Queueing Systems | Slide No.) ---
+\setbeamertemplate{footline}{%
+    \ifnum\thepage>1
+    \vbox{%
+        {\color{CardBorder}\hrule height 0.4pt}
+        \hbox{%
+            \begin{beamercolorbox}[wd=0.33\paperwidth, ht=2.1ex, dp=0.9ex, left, leftskip=0.55cm]{footline}%
+                \textcolor{TextMuted}{\scriptsize\textbf{Shyam Lal College}}
+            \end{beamercolorbox}%
+            \begin{beamercolorbox}[wd=0.34\paperwidth, ht=2.1ex, dp=0.9ex, center]{footline}%
+                \textcolor{TextMuted}{\scriptsize Stochastic Queueing Systems}
+            \end{beamercolorbox}%
+            \begin{beamercolorbox}[wd=0.33\paperwidth, ht=2.1ex, dp=0.9ex, right, rightskip=0.55cm]{footline}%
+                \textcolor{NavyPrimary}{\scriptsize\textbf{\insertframenumber}}
+            \end{beamercolorbox}%
+        }%
+    }%
+    \fi
+}
+
+% --- Custom Environments for Cards (with Equal-Height Group & Compact Math) ---
+\newtcolorbox{scicard}[2][]{
+    enhanced,
+    colback=CardBg,
+    colframe=CardBorder,
+    coltitle=white,
+    colbacktitle=NavyPrimary,
+    fonttitle=\bfseries\scriptsize,
+    title={#2},
+    arc=1.6mm,
+    boxrule=0.6pt,
+    left=4.5pt, right=4.5pt, top=3pt, bottom=3pt,
+    toptitle=2pt, bottomtitle=2pt,
+    before upper={%
+        \setlength{\abovedisplayskip}{2.5pt}%
+        \setlength{\belowdisplayskip}{2.5pt}%
+        \setlength{\abovedisplayshortskip}{1.5pt}%
+        \setlength{\belowdisplayshortskip}{1.5pt}%
+        \setlength{\jot}{1.5pt}%
+    },
+    #1
+}
+
+\newcommand{\takeaway}[1]{%
+    \vfill
+    \begin{tcolorbox}[
+        enhanced,
+        colback=TakeawayBg,
+        colframe=AccentBlue,
+        arc=1.2mm,
+        boxrule=0pt,
+        borderline west={3.2pt}{0pt}{NavyPrimary},
+        left=6pt, right=6pt, top=2.5pt, bottom=2.5pt,
+        before skip=2pt, after skip=3pt
+    ]
+    \scriptsize \textcolor{NavyPrimary}{\textbf{Key takeaway:}} \textcolor{TextDark}{#1}
+    \end{tcolorbox}
+}
+
+% --- Bullet Styling ---
+\setbeamertemplate{itemize items}{\textcolor{AccentBlue}{\scriptsize$\bullet$}}
+\setlength{\leftmargini}{0.9em}
+
+\begin{document}
+
+% ============================================================================
+% SLIDE 1: TITLE SLIDE
+% ============================================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+    \fill[NavyPrimary] (current page.north west) rectangle ([yshift=-2.2cm]current page.north east);
+    \fill[AccentBlue] ([yshift=-2.2cm]current page.north west) rectangle ([yshift=-2.32cm]current page.north east);
+    
+    \node[anchor=north west, text=white, font=\small\bfseries, align=left] at ([xshift=0.8cm, yshift=-0.42cm]current page.north west) {
+        SHYAM LAL COLLEGE \\
+        \footnotesize UNIVERSITY OF DELHI \\
+        \scriptsize\mdseries Department of Mathematics $\bullet$ B.Sc. (Prog.) Physical Science with Chemistry
+    };
+
+    \node[anchor=north east, fill=white, text=NavyPrimary, font=\footnotesize\bfseries, rounded corners=3pt, inner sep=5pt] at ([xshift=-0.8cm, yshift=-0.62cm]current page.north east) {
+        TWO-MONTH PROGRESS
+    };
+\end{tikzpicture}
+
+\vspace{2.1cm}
+
+\begin{center}
+    {\LARGE\bfseries\textcolor{NavyPrimary}{Stochastic Queueing Systems:}}\\[0.12cm]
+    {\Large\bfseries\textcolor{AccentBlue}{Failure Prediction using CTMC}}\\[0.4cm]
+\end{center}
+
+\begin{columns}[T, totalwidth=0.92\textwidth]
+    \begin{column}{0.56\textwidth}
+        \begin{scicard}[equal height group=titlecards]{PROJECT TEAM}
+            \footnotesize
+            \begin{tabular}{@{}ll@{}}
+                \textbf{Gautam Sharma} & Roll No. 232011 \\[0.12cm]
+                \textbf{Harshita} & Roll No. 232004 \\[0.12cm]
+                \textbf{Chaitanya Lohani} & Roll No. 232015
+            \end{tabular}
+        \end{scicard}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+        \begin{scicard}[equal height group=titlecards]{PROJECT SUPERVISOR}
+            \footnotesize
+            \textbf{Dr. Seema Guglani}\\[0.12cm]
+            \textcolor{TextMuted}{Department of Mathematics\\Shyam Lal College, University of Delhi}
+        \end{scicard}
+    \end{column}
+\end{columns}
+\end{frame}
+
+
+% ============================================================================
+% SLIDE 2 (PAGE 2): RECAP 1 - BASELINE MODEL & GENERATOR MATRIX Q
+% ============================================================================
+\setcounter{framenumber}{1}
+\begin{frame}{Starting Point I: Baseline $M/M/1/K$ Model and Generator $Q$}{Recap of the baseline queueing formulation and generator matrix completed in Month 1.}
+
+\begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.485\textwidth}
+        \begin{scicard}[equal height group=s2]{Baseline $M/M/1/K$ Queue Formulation \hfill \hcite{1, 2}}
+            \scriptsize
+            \textbf{State Space \& Parameters:}
+            \begin{itemize}\setlength{\itemsep}{1.5pt}
+                \item State $X(t) \in \mathcal{S} = \{0, 1, \dots, K\}$ records the number of customers in the system (single FCFS server).
+                \item Poisson arrivals at constant rate $\lambda$; exponential service times at rate $\mu$; traffic intensity $\rho = \lambda/\mu$.
+            \end{itemize}
+            \vspace{0.04cm}
+            \textbf{Birth-Death Transitions \& Boundaries:}
+            \begin{itemize}\setlength{\itemsep}{1.5pt}
+                \item \textbf{Arrival (Birth):} $i \to i+1$ at rate $\lambda$ for $0 \le i < K$.
+                \item \textbf{Service (Death):} $i \to i-1$ at rate $\mu$ for $1 \le i \le K$.
+                \item \textbf{Empty Boundary ($X(t)=0$):} No service possible; only arrival transition $0 \to 1$ at rate $\lambda$.
+                \item \textbf{Full Boundary ($X(t)=K$):} Capacity reached; new arrivals are blocked/lost, only $K \to K-1$ at rate $\mu$.
+            \end{itemize}
+        \end{scicard}
+    \end{column}
+    
+    \begin{column}{0.485\textwidth}
+        \begin{scicard}[equal height group=s2]{Tridiagonal Generator Matrix ($K=3$) \hfill \hcite{1, 2}}
+            \scriptsize
+            For state ordering $\mathcal{S} = \{0, 1, 2, 3\}$, adjacent-state transitions form the $(K+1)\times(K+1)$ generator matrix:
+            \[
+            \renewcommand{\arraystretch}{0.85}
+            Q = \begin{pmatrix}
+                -\lambda & \lambda & 0 & 0 \\
+                \mu & -(\lambda+\mu) & \lambda & 0 \\
+                0 & \mu & -(\lambda+\mu) & \lambda \\
+                0 & 0 & \mu & -\mu
+            \end{pmatrix}
+            \]
+            \textbf{Generator Structure \& Consistency Rules:}
+            \begin{itemize}\setlength{\itemsep}{1.5pt}
+                \item \textbf{Off-diagonal entries:} $q_{i,i+1} = \lambda$, $q_{i,i-1} = \mu$, and $q_{ij} = 0$ for $|i-j| > 1$.
+                \item \textbf{Diagonal exit rates:} $q_{00}=-\lambda$, $q_{ii}=-(\lambda+\mu)$ for $1 \le i < K$, and $q_{KK}=-\mu$.
+                \item \textbf{Row-sum conservation:} $\sum_{j=0}^{K} q_{ij} = 0$ for every state $i$.
+            \end{itemize}
+        \end{scicard}
+    \end{column}
+\end{columns}
+
+\takeaway{Month 1 established the baseline $M/M/1/K$ birth-death structure and tridiagonal generator matrix $Q$ governing state transitions.}
+\end{frame}
+
+% ============================================================================
+% SLIDE 3 (PAGE 3): RECAP 2 - MARKOV-MODULATED GENERATOR MATRIX
+% ============================================================================
+\begin{frame}{Starting Point II: Markov-Modulated Generator $Q_{\text{MMPP}}^{(K)}$}{Extending the baseline model to switching Normal and Peak traffic regimes.}
+
+\begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.485\textwidth}
+        \begin{scicard}[equal height group=s3]{Switching Traffic Regimes \& State Space \hfill \hcite{4, 5}}
+            \scriptsize
+            To represent fluctuating arrival demand, the arrival rate is modulated by a two-state CTMC $J(t) \in \{0, 1\}$:
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item \textbf{Normal Regime ($J(t)=0$):} Lower arrival rate $\lambda_0$.
+                \item \textbf{Peak Regime ($J(t)=1$):} Burst arrival rate $\lambda_1 > \lambda_0$.
+                \item \textbf{Regime Switching:} Normal $\to$ Peak at rate $\alpha$; Peak $\to$ Normal at rate $\beta$:
+                \[
+                \renewcommand{\arraystretch}{0.85}
+                G = \begin{pmatrix} -\alpha & \alpha \\ \beta & -\beta \end{pmatrix}
+                \]
+                \item \textbf{Combined State Space:} $Y(t) = (X(t), J(t))$ tracks both queue length and traffic regime across $2(K+1)$ states:
+                \[
+                \mathcal{S}_{\text{mod}} = \{(0,0), \dots, (K,0), \, (0,1), \dots, (K,1)\}
+                \]
+            \end{itemize}
+        \end{scicard}
+    \end{column}
+
+    \begin{column}{0.485\textwidth}
+        \begin{scicard}[equal height group=s3]{Block-Structured MMPP Generator \hfill \hcite{4, 5, 6}}
+            \scriptsize
+            Combining within-regime queue generators $T_0^{(K)}$ and $T_1^{(K)}$ with regime switching yields the $2(K+1)\times 2(K+1)$ generator:
+            \[
+            \renewcommand{\arraystretch}{0.9}
+            Q_{\text{mod}} = \begin{pmatrix}
+                T_0^{(K)} - \alpha I_{K+1} & \alpha I_{K+1} \\
+                \beta I_{K+1} & T_1^{(K)} - \beta I_{K+1}
+            \end{pmatrix}
+            \]
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item \textbf{Diagonal Blocks ($T_0^{(K)} - \alpha I_{K+1}, \; T_1^{(K)} - \beta I_{K+1}$):} Encode arrival/service transitions within each regime and subtract outgoing regime-switch rates from the diagonal.
+                \item \textbf{Off-Diagonal Blocks ($\alpha I_{K+1}, \; \beta I_{K+1}$):} Represent traffic regime switches without changing the queue length $X(t)$.
+                \item \textbf{Consistency:} Every row of $Q_{\text{mod}}$ sums to zero ($Q_{\text{mod}}\mathbf{1} = \mathbf{0}$).
+            \end{itemize}
+        \end{scicard}
+    \end{column}
+\end{columns}
+
+\takeaway{The baseline generator $Q$ and block generator $Q_{\text{mod}}$ completed in Month 1 form the direct starting point for Month 2's analytical derivations.}
+\end{frame}
+
+% ============================================================================
+% SLIDE 4 (FRAME 3 / PDF PAGE 5): KOLMOGOROV FORWARD EQUATIONS
+% ============================================================================
+\begin{frame}{Kolmogorov Forward Differential Equations}{Deriving the time evolution of state probabilities for basic and MMPP queues.}
+
+\begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.485\textwidth}
+        \begin{scicard}[equal height group=s4]{Basic $M/M/1/K$ Forward Equations \hfill \hcite{1, 2, 3}}
+            \scriptsize
+            From small-time transitions $P_{ij}(\Delta t) = q_{ij}\Delta t + o(\Delta t)$, the state vector $p(t) = [p_0(t), \dots, p_K(t)]$ satisfies $\frac{dp(t)}{dt} = p(t)Q$:
+            \vspace{0.04cm}
+            \begin{center}
+            \resizebox{0.96\linewidth}{!}{$
+            \begin{aligned}
+                \frac{dp_0(t)}{dt} &= \mu p_1(t) - \lambda p_0(t), && (i = 0) \\
+                \frac{dp_i(t)}{dt} &= \lambda p_{i-1}(t) - (\lambda+\mu)p_i(t) + \mu p_{i+1}(t), && (1 \le i < K) \\
+                \frac{dp_K(t)}{dt} &= \lambda p_{K-1}(t) - \mu p_K(t), && (i = K)
+            \end{aligned}
+            $}
+            \end{center}
+            \vspace{0.04cm}
+            \begin{itemize}\setlength{\itemsep}{1.5pt}
+                \item Derived explicit ODE systems for $K=3$ (4 ODEs), $K=5$ (6 ODEs), and general finite capacity $K$.
+                \item \textbf{Conservation:} $\sum_{i=0}^K \frac{dp_i(t)}{dt} = 0 \implies \sum_{i=0}^K p_i(t) = 1$.
+            \end{itemize}
+        \end{scicard}
+    \end{column}
+
+    \begin{column}{0.485\textwidth}
+        \begin{scicard}[equal height group=s4]{Coupled MMPP Forward Equations \hfill \hcite{4, 5, 6}}
+            \scriptsize
+            For partitioned vector $p_{\text{mod}}(t) = [p_0(t), \, p_1(t)]$, expanding $\frac{dp_{\text{mod}}(t)}{dt} = p_{\text{mod}}(t)Q_{\text{mod}}$ yields coupled systems ($K=3$: 8 ODEs; $K=5$: 12 ODEs):
+            \[
+            \begin{aligned}
+                \frac{dp_0(t)}{dt} &= p_0(t)(T_0 - \alpha I) + \beta p_1(t), \\
+                \frac{dp_1(t)}{dt} &= \alpha p_0(t) + p_1(t)(T_1 - \beta I).
+            \end{aligned}
+            \]
+            \textbf{Interior State Coupling ($1 \le i \le K-1$):}
+            \begin{center}
+            \resizebox{0.96\linewidth}{!}{$
+            \begin{aligned}
+                \frac{dp_{i,0}}{dt} &= \lambda_0 p_{i-1,0} - (\lambda_0+\mu+\alpha)p_{i,0} + \mu p_{i+1,0} + \beta p_{i,1}, \\
+                \frac{dp_{i,1}}{dt} &= \lambda_1 p_{i-1,1} - (\lambda_1+\mu+\beta)p_{i,1} + \mu p_{i+1,1} + \alpha p_{i,0}.
+            \end{aligned}
+            $}
+            \end{center}
+        \end{scicard}
+    \end{column}
+\end{columns}
+
+\takeaway{The Kolmogorov forward equations quantify exact probability flow across empty, interior, and full boundary states over time \rcite{1, 2, 5}.}
+\end{frame}
+
+% ============================================================================
+% SLIDE 5 (FRAME 4 / PDF PAGE 6): INITIAL CONDITIONS & CAUCHY IVP
+% ============================================================================
+\begin{frame}{Initial Conditions, Cauchy IVP, and Verification}{Formulating and verifying how different starting states govern transient queue evolution.}
+
+\begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.485\textwidth}
+        \begin{scicard}[equal height group=s5]{Cauchy IVP \& Initial State Classes \hfill \hcite{1, 2, 10}}
+            \scriptsize
+            Anchoring $\frac{dp(t)}{dt}=p(t)Q$ with $p(0)$ yields $p(t)=p(0)e^{Qt}$:
+            \begin{itemize}\setlength{\itemsep}{1.5pt}
+                \item \textbf{Case 1 (Empty $X(0)=0$):} $p(0)=e_0$. Unidirectional upward flow $p'(0)=[-\lambda,\lambda,0,\dots,0]$; maximum distance to capacity \rcite{1, 2}.
+                \item \textbf{Case 2 (Interior $1 \le i < K$):} $p(0)=e_i$. Bidirectional diffusion; initial expected queue drift is $\left.\frac{d\mathbb{E}[X(t)]}{dt}\right|_{t=0} = \lambda - \mu$ \rcite{10}.
+                \item \textbf{Case 3 (Full $X(0)=K$):} $p(0)=e_K$. Dual role: reflecting recovery ($p'(0)=[0,\dots,\mu,-\mu]$) vs. absorbing target ($\tau_K=0$) \rcite{7, 8}.
+                \item \textbf{Case 4 (Distributional $p(0)=\pi$):} Superposition $p(t)=\sum_{i=0}^K \pi_i p^{(i)}(t)$; stationary invariance when $\pi Q = \mathbf{0}$ \rcite{1, 3}.
+            \end{itemize}
+        \end{scicard}
+    \end{column}
+
+    \begin{column}{0.485\textwidth}
+        \begin{scicard}[equal height group=s5]{Numerical IVP Verification ($K=3$) \hfill \hcite{1, 5}}
+            \scriptsize
+            Benchmark ($\lambda=2, \mu=4$): verified $p'(0)=p(0)Q$ and $\sum_j p'_j(0)=0$:
+            \vspace{0.03cm}
+            \begin{center}
+            \resizebox{\linewidth}{!}{%
+            \setlength{\tabcolsep}{3pt}
+            \renewcommand{\arraystretch}{0.95}
+            \begin{tabular}{@{}llll@{}}
+                \toprule
+                \textbf{Initial Case} & \textbf{Vector $p(0)$} & \textbf{Derivative $p'(0)$} & \textbf{$p(0.05)$ Approx.} \\
+                \midrule
+                Empty ($i=0$)     & $[1,0,0,0]$ & $[-2,2,0,0]$ & $[0.90, 0.10, 0.00, 0.00]$ \\
+                Interior ($i=1$)  & $[0,1,0,0]$ & $[4,-6,2,0]$ & $[0.20, 0.70, 0.10, 0.00]$ \\
+                Interior ($i=2$)  & $[0,0,1,0]$ & $[0,4,-6,2]$ & $[0.00, 0.20, 0.70, 0.10]$ \\
+                Full ($i=3$ Refl.)& $[0,0,0,1]$ & $[0,0,4,-4]$ & $[0.00, 0.00, 0.20, 0.80]$ \\
+                Stationary $\pi_{\text{eq}}$ & $[\frac{8}{15},\frac{4}{15},\frac{2}{15},\frac{1}{15}]$ & $[0,0,0,0]$ & $[\frac{8}{15},\frac{4}{15},\frac{2}{15},\frac{1}{15}]$ \\
+                \bottomrule
+            \end{tabular}%
+            }
+            \end{center}
+            \vspace{0.03cm}
+            \textbf{MMPP Starts \rcite{5, 6}:} Verified Normal $[e_i, \mathbf{0}]$, Peak-Shock $[\mathbf{0}, e_i]$, and Regime-Stationary $[\frac{\beta}{\alpha+\beta}e_i, \frac{\alpha}{\alpha+\beta}e_i]$ starts.
+        \end{scicard}
+    \end{column}
+\end{columns}
+
+\takeaway{The initial condition $p(0)$ selects the active row of $Q$ at $t=0^+$ and sets the boundary conditions for First-Passage Time analysis \rcite{1, 7, 9}.}
+\end{frame}
+
+% ============================================================================
+% SLIDE 6 (FRAME 5 / PDF PAGE 7): FIRST-PASSAGE TIME FORMULATION
+% ============================================================================
+\begin{frame}{First-Passage Time Formulation and Coupled Equations}{Deriving expected hitting times to full capacity via first-step analysis.}
+
+\begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.485\textwidth}
+        \begin{scicard}[equal height group=s6]{Basic $M/M/1/K$ First-Passage Time \hfill \hcite{7, 8, 9}}
+            \scriptsize
+            For stopping time $\tau_K = \inf\{t \ge 0 : X(t) = K\}$, expected hitting time $m_i = \mathbb{E}[\tau_K \mid X(0)=i]$ satisfies first-step recurrence:
+            \vspace{0.03cm}
+            \begin{center}
+            \resizebox{0.96\linewidth}{!}{$
+            \begin{cases}
+                \lambda(m_1 - m_0) = -1, & i = 0, \\
+                \lambda(m_{i+1} - m_i) + \mu(m_{i-1} - m_i) = -1, & 1 \le i \le K-1, \\
+                m_K = 0, & i = K.
+            \end{cases}
+            $}
+            \end{center}
+            \vspace{0.03cm}
+            \textbf{Closed-Form Analytical Solution ($d_i = m_i - m_{i+1}$) \rcite{9}:}
+            \[
+            m_i = \begin{cases}
+            \frac{1}{\lambda}\sum_{j=i}^{K-1}\frac{1-(\mu/\lambda)^{j+1}}{1-\mu/\lambda}, & \lambda \neq \mu, \\[0.08cm]
+            \frac{K(K+1)-i(i+1)}{2\lambda}, & \lambda = \mu.
+            \end{cases}
+            \]
+        \end{scicard}
+    \end{column}
+
+    \begin{column}{0.485\textwidth}
+        \begin{scicard}[equal height group=s6]{MMPP Coupled First-Passage System \hfill \hcite{5, 7, 9}}
+            \scriptsize
+            Target capacity is reached at $(K,0)$ or $(K,1)$ with $m_{K,0} = m_{K,1} = 0$. Conditioning on the first transition yields $2K$ coupled equations:
+            \vspace{0.04cm}
+
+            \textbf{1. Normal Traffic Regime ($J(t)=0$, rate $\lambda_0$, switch $\alpha$):}
+            \begin{center}
+            \resizebox{0.97\linewidth}{!}{$
+            \begin{aligned}
+                i=0:\quad & \lambda_0(m_{1,0} - m_{0,0}) + \alpha(m_{0,1} - m_{0,0}) = -1 \\
+                1\le i < K:\quad & \lambda_0(m_{i+1,0} - m_{i,0}) + \mu(m_{i-1,0} - m_{i,0}) + \alpha(m_{i,1} - m_{i,0}) = -1
+            \end{aligned}
+            $}
+            \end{center}
+            \vspace{0.04cm}
+
+            \textbf{2. Peak Traffic Regime ($J(t)=1$, rate $\lambda_1$, switch $\beta$):}
+            \begin{center}
+            \resizebox{0.97\linewidth}{!}{$
+            \begin{aligned}
+                i=0:\quad & \lambda_1(m_{1,1} - m_{0,1}) + \beta(m_{0,0} - m_{0,1}) = -1 \\
+                1\le i < K:\quad & \lambda_1(m_{i+1,1} - m_{i,1}) + \mu(m_{i-1,1} - m_{i,1}) + \beta(m_{i,0} - m_{i,1}) = -1
+            \end{aligned}
+            $}
+            \end{center}
+        \end{scicard}
+    \end{column}
+\end{columns}
+
+\takeaway{First-step analysis yields exact recurrence relations for the basic model and a $2K$-equation coupled system for the MMPP model \rcite{5, 7, 9}.}
+\end{frame}
+
+% ============================================================================
+% SLIDE 7 (FRAME 6 / PDF PAGE 8): MATRIX FORMULATION & NUMERICAL RESULTS
+% ============================================================================
+\begin{frame}{Matrix Formulation and Numerical Results ($K=3, 5$)}{Solving expected first-passage times via transient subgenerators $Q_T \mathbf{m} = -\mathbf{1}$.}
+
+\begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.475\textwidth}
+        \begin{scicard}[equal height group=s7]{Transient Subgenerator System \hfill \hcite{1, 7, 9}}
+            \scriptsize
+            Removing absorbing target states while retaining exit rates on the final diagonal yields the linear system:
+            \[
+            Q_T \mathbf{m} = -\mathbf{1} \implies \mathbf{m} = -Q_T^{-1}\mathbf{1}
+            \]
+            \begin{itemize}\setlength{\itemsep}{1.5pt}
+                \item \textbf{Basic ($K \times K$):} $\mathcal{S}_T = \{0,\dots,K-1\}$ with final diagonal $-(\lambda+\mu)$.
+                \item \textbf{MMPP ($2K \times 2K$):} Block transient subgenerator:
+                \[
+                \renewcommand{\arraystretch}{0.85}
+                Q_{T,\text{mod}} = \begin{pmatrix} T_{0,T} - \alpha I_K & \alpha I_K \\ \beta I_K & T_{1,T} - \beta I_K \end{pmatrix}
+                \]
+                \item \textbf{Matched Baseline Rate \rcite{5}:} $\bar{\lambda} = \frac{\beta\lambda_0 + \alpha\lambda_1}{\alpha+\beta} = \frac{5}{3}$.
+            \end{itemize}
+        \end{scicard}
+    \end{column}
+
+    \begin{column}{0.495\textwidth}
+        \begin{scicard}[equal height group=s7]{Numerical Results ($K=3, 5$) \hfill \hcite{5, 9}}
+            \scriptsize
+            Rates: $\lambda_0=1, \lambda_1=3, \mu=2, \alpha=0.5, \beta=1$ and $\lambda=\bar{\lambda}=5/3$:
+            \vspace{0.03cm}
+            \begin{center}
+            \resizebox{\linewidth}{!}{%
+            \setlength{\tabcolsep}{3.5pt}
+            \renewcommand{\arraystretch}{0.92}
+            \begin{tabular}{@{}ccccccc@{}}
+                \toprule
+                \textbf{Initial} & \multicolumn{3}{c}{\textbf{Capacity $K=3$}} & \multicolumn{3}{c}{\textbf{Capacity $K=5$}} \\
+                \cmidrule(lr){2-4} \cmidrule(l){5-7}
+                \textbf{State $i$} & \textbf{Basic} & \textbf{Normal} & \textbf{Peak} & \textbf{Basic} & \textbf{Normal} & \textbf{Peak} \\
+                \midrule
+                $0$ & $4.1040$ & $4.5961$ & $3.5147$ & $11.7898$ & $10.9686$ & $9.6756$ \\
+                $1$ & $3.5040$ & $4.1368$ & $2.8208$ & $11.1898$ & $10.6151$ & $8.9112$ \\
+                $2$ & $2.1840$ & $2.8762$ & $1.5863$ & $9.8698$  & $9.7600$  & $7.5004$ \\
+                $3$ & Target   & Target   & Target   & $7.6858$  & $8.1797$  & $5.4733$ \\
+                $4$ & --       & --       & --       & $4.4650$  & $5.3722$  & $2.8865$ \\
+                \bottomrule
+            \end{tabular}%
+            }
+            \end{center}
+            \vspace{0.02cm}
+            \textbf{Findings:} $m_i$ decreases monotonically with $i$; Peak starts hit capacity faster ($m_{i,1} < m_{i,0}$); regime switching alters $m_i$ vs. constant $\bar{\lambda}$.
+        \end{scicard}
+    \end{column}
+\end{columns}
+
+\takeaway{Even with identical average arrival rates ($\bar{\lambda}=5/3$), regime switching significantly alters expected hitting times compared to the basic model.}
+\end{frame}
+
+
+
+% ============================================================================
+% SLIDE 8: TRANSIENT PROBABILITY EVOLUTION (PLOTS 1-4)
+% ============================================================================
+\begin{frame}{Numerical Results I: Transient Probability Evolution}
+{Numerical solution of the Kolmogorov forward equations for the MMPP queue.}
+
+\vspace{-0.08cm}
+
+\begin{columns}[T, totalwidth=\textwidth]
+
+    % LEFT COLUMN
+    \begin{column}{0.49\textwidth}
+
+        \begin{scicard}{1. Combined-State Probabilities}
+            \centering
+            \includegraphics[
+                width=0.90\linewidth,
+                height=1.85cm,
+                keepaspectratio
+            ]{plot_1_combined_states.png}
+
+            \vspace{-0.04cm}
+            \tiny Probability evolution across all $2(K+1)$ CTMC states.
+        \end{scicard}
+
+        \vspace{0.08cm}
+
+        \begin{scicard}{2. Queue-Length Probabilities}
+            \centering
+            \includegraphics[
+                width=0.90\linewidth,
+                height=1.85cm,
+                keepaspectratio
+            ]{plot_2_combined_states.png}
+
+            \vspace{-0.04cm}
+            \tiny State probabilities aggregated over Normal and Peak regimes.
+        \end{scicard}
+
+    \end{column}
+
+    % RIGHT COLUMN
+    \begin{column}{0.49\textwidth}
+
+        \begin{scicard}{3. Traffic-Regime Probabilities}
+            \centering
+            \includegraphics[
+                width=0.90\linewidth,
+                height=1.85cm,
+                keepaspectratio
+            ]{plot_3_combined_states.png}
+
+            \vspace{-0.04cm}
+            \tiny Evolution of Normal and Peak regime probabilities.
+        \end{scicard}
+
+        \vspace{0.08cm}
+
+        \begin{scicard}{4. Full-Capacity Probability}
+            \centering
+            \includegraphics[
+                width=0.90\linewidth,
+                height=1.85cm,
+                keepaspectratio
+            ]{plot_4_combined_states.png}
+
+            \vspace{-0.04cm}
+            \tiny Probability that the system is at capacity $K$ at time $t$.
+        \end{scicard}
+
+    \end{column}
+
+\end{columns}
+
+\vspace{-0.08cm}
+\end{frame}
+
+
+% ============================================================================
+% SLIDE 9: FIRST-PASSAGE TIME ANALYSIS (PLOTS 5-8)
+% ============================================================================
+\begin{frame}{Numerical Results II: First-Passage Time Analysis}
+{Measuring the probability and timing of the first visit to full system capacity.}
+
+\vspace{-0.08cm}
+
+\begin{columns}[T, totalwidth=\textwidth]
+
+    % LEFT COLUMN
+    \begin{column}{0.49\textwidth}
+
+        \begin{scicard}{5. First-Passage CDF}
+            \centering
+            \includegraphics[
+                width=0.90\linewidth,
+                height=1.85cm,
+                keepaspectratio
+            ]{plot_5_first_passage_cdf.png}
+
+            \vspace{-0.04cm}
+            \tiny Probability of reaching capacity by time $t$.
+        \end{scicard}
+
+        \vspace{0.08cm}
+
+        \begin{scicard}{6. First-Passage Density}
+            \centering
+            \includegraphics[
+                width=0.90\linewidth,
+                height=1.85cm,
+                keepaspectratio
+            ]{plot_6_first_passage_density.png}
+
+            \vspace{-0.04cm}
+            \tiny Density of the first time the queue reaches capacity.
+        \end{scicard}
+
+    \end{column}
+
+    % RIGHT COLUMN
+    \begin{column}{0.49\textwidth}
+
+        \begin{scicard}{7. Survival Probability}
+            \centering
+            \includegraphics[
+                width=0.90\linewidth,
+                height=1.85cm,
+                keepaspectratio
+            ]{plot_7_survival_probability.png}
+
+            \vspace{-0.04cm}
+            \tiny Probability that capacity has not yet been reached.
+        \end{scicard}
+
+        \vspace{0.08cm}
+
+        \begin{scicard}{8. Expected First-Passage Time}
+            \centering
+            \includegraphics[
+                width=0.90\linewidth,
+                height=1.85cm,
+                keepaspectratio
+            ]{plot_8_expected_first_passage.png}
+
+            \vspace{-0.04cm}
+            \tiny Expected time to reach capacity from each initial state.
+        \end{scicard}
+
+    \end{column}
+
+\end{columns}
+
+\vspace{-0.08cm}
+
+\end{frame}
+
+
+% ============================================================================
+% SLIDE 10: PARAMETER EXPERIMENTS (PLOTS 9-10)
+% ============================================================================
+\begin{frame}{Numerical Results III: Parameter Experiments}
+{Investigating the effects of finite capacity and peak arrival intensity.}
+
+\vspace{-0.05cm}
+
+\begin{columns}[T, totalwidth=\textwidth]
+
+    % LEFT GRAPH
+    \begin{column}{0.49\textwidth}
+
+        \begin{scicard}{9. Effect of System Capacity}
+            \centering
+            \includegraphics[
+                width=0.96\linewidth,
+                height=3.45cm,
+                keepaspectratio
+            ]{plot_9_capacity_experiment.png}
+
+            \vspace{0.02cm}
+            \tiny Capacity values: $K\in\{3,5,10,15\}$.
+        \end{scicard}
+
+    \end{column}
+
+    % RIGHT GRAPH
+    \begin{column}{0.49\textwidth}
+
+        \begin{scicard}{10. Effect of Peak Arrival Rate}
+            \centering
+            \includegraphics[
+                width=0.96\linewidth,
+                height=3.45cm,
+                keepaspectratio
+            ]{plot_10_peak_arrival_experiment.png}
+
+            \vspace{0.02cm}
+            \tiny Peak arrival rates: $\lambda_1\in\{3,4,5,6,7,8\}$.
+        \end{scicard}
+
+    \end{column}
+
+\end{columns}
+
+\vspace{0.08cm}
+
+\begin{itemize}\setlength{\itemsep}{1.5pt}
+    \item Increasing capacity generally increases the expected time to reach the failure boundary.
+    \item Increasing peak arrival intensity decreases the expected first-passage time.
+\end{itemize}
+
+\takeaway{Higher system capacity delays saturation, while stronger peak traffic accelerates the approach to the full-capacity boundary.}
+
+\end{frame}
+
+
+% ============================================================================
+% SLIDE 11: SENSITIVITY ANALYSIS (PLOTS 11-12)
+% ============================================================================
+\begin{frame}{Numerical Results IV: Sensitivity Analysis}
+{Comparing expected first-passage times and distributions across parameter scenarios.}
+
+\vspace{-0.05cm}
+
+\begin{columns}[T, totalwidth=\textwidth]
+
+    \begin{column}{0.49\textwidth}
+        \begin{scicard}{11. Expected Hitting-Time Comparison}
+            \centering
+            \includegraphics[
+                width=0.90\linewidth,
+                height=2.75cm,
+                keepaspectratio
+            ]{plot_11_sensitivity_comparison.png}
+
+            \vspace{0.02cm}
+            \tiny Expected first-passage times under different parameter scenarios.
+        \end{scicard}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+        \begin{scicard}{12. First-Passage CDF Comparison}
+            \centering
+            \includegraphics[
+                width=0.90\linewidth,
+                height=2.75cm,
+                keepaspectratio
+            ]{plot_12_sensitivity_cdf.png}
+
+            \vspace{0.02cm}
+            \tiny First-passage distributions for selected scenarios.
+        \end{scicard}
+    \end{column}
+
+\end{columns}
+
+\vspace{0.10cm}
+
+\begin{itemize}\setlength{\itemsep}{1.5pt}
+    \item Higher arrival rates reduce expected time to capacity.
+    \item Higher service rates increase expected time to capacity.
+    \item More frequent peak periods accelerate the approach to capacity.
+\end{itemize}
+
+\takeaway{Sensitivity analysis identifies how arrival intensity, service rate, and traffic-regime switching influence predicted time to saturation.}
+
+\end{frame}
+
+
+% % ============================================================================
+% % SLIDE 8 (PAGE 8): FUTURE WORK & NEXT RESEARCH MILESTONES
+% % ============================================================================
+\begin{frame}{Future Work and Next Research Milestones}{Extending mathematical analysis to moving boundaries, simulation validation, and ML warnings.}
+
+\vspace{-0.08cm}
+% --- Top Row: 1. First-Passage Distribution & 2. Step-Down Boundary ---
+\begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.485\textwidth}
+        \begin{scicard}[equal height group=s8top, top=2pt, bottom=2pt]{1. First-Passage Distribution \hfill \hcite{2, 7, 8}}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{1pt}
+                \item Extend from $\mathbb{E}[\tau_K]$ to cumulative passage distribution $F_i(t) = \Pr(\tau_K \le t \mid X(0)=i)$.
+                \item Evaluate via the transient subgenerator matrix exponential across $K \in \{3, 5, 10, 15\}$:
+                \vspace{0.03cm}
+                \begin{center}
+                    $F_i(t) = 1 - \tilde{e}_i e^{Q_T t}\mathbf{1}_K$
+                \end{center}
+            \end{itemize}
+        \end{scicard}
+    \end{column}
+
+    \begin{column}{0.485\textwidth}
+        \begin{scicard}[equal height group=s8top, top=2pt, bottom=2pt]{2. Step-Down Boundary ($K_1 \to K_2$) \hfill \hcite{4, 7}}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{1pt}
+                \item Study a controlled reduction of critical capacity from $K_1$ to $K_2$ ($K_2 < K_1$) at switching time $t_s$.
+                \item Map pre-switch distribution $p^{(1)}(t_s) = p^{(1)}(0)e^{Q^{(1)}t_s}$ onto the Stage 2 initial vector:
+                \vspace{0.03cm}
+                \begin{center}
+                    $p^{(2)}(t_s) = \big[\, p_0^{(1)}(t_s), \dots, p_{K_2-1}^{(1)}(t_s), \, \textstyle\sum_{i=K_2}^{K_1} p_i^{(1)}(t_s) \,\big]$
+                \end{center}
+            \end{itemize}
+        \end{scicard}
+    \end{column}
+\end{columns}
+
+\vspace{-0.18cm}
+
+% --- Bottom Row: 3. Monte Carlo Simulation & 4. OpenTelemetry and ML ---
+\begin{columns}[T, totalwidth=\textwidth]
+    \begin{column}{0.485\textwidth}
+        \begin{scicard}[equal height group=s8bot, top=2pt, bottom=2pt]{3. Monte Carlo Simulation \hfill \hcite{1, 9, 10}}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{1pt}
+                \item Simulate independent continuous-time queue trajectories in Python under Basic and MMPP burst regimes.
+                \item Compare empirical hitting times $\hat{\tau}_K$ and probabilities $\widehat{\Pr}(\tau_K \le t)$ against theoretical solutions $\mathbf{m} = -Q_T^{-1}\mathbf{1}$.
+            \end{itemize}
+        \end{scicard}
+    \end{column}
+
+    \begin{column}{0.485\textwidth}
+        \begin{scicard}[equal height group=s8bot, top=2pt, bottom=2pt]{4. OpenTelemetry \& ML Warnings \hfill \hcite{10}}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{1pt}
+                \item Collect queue length, arrival/service rates, waiting time, and throughput metrics via OpenTelemetry.
+                \item Evaluate ML anomaly detection for approaching capacity and compare warning lead time with CTMC indicators.
+            \end{itemize}
+        \end{scicard}
+    \end{column}
+\end{columns}
+
+\takeaway{Upcoming work integrates $F_K(t)$ distributions and $K_1 \to K_2$ step-down boundaries with Monte Carlo and OpenTelemetry/ML validation.}
+\end{frame}
+% ============================================================================
+% SLIDE 9 (FRAME 8): REFERENCES
+% ============================================================================
+\begin{frame}{References}{Literature cited across our Kolmogorov forward equations, initial conditions, and first-passage documentation.}
+
+\begin{scicard}{Foundational Queueing Theory, Transient Analysis, and First-Passage Literature}
+\tiny
+\begin{itemize}\setlength{\itemsep}{2.2pt}
+    \item[\textbf{[1]}] J. R. Norris, \textit{Markov Chains}. Cambridge University Press, 1997, ch. 2, sec. 2.8. (CTMC generator matrices, Kolmogorov forward equations, Cauchy initial value problems, and hitting-time matrix systems).
+    \item[\textbf{[2]}] W. Xie and C. Knessl, ``On the Transient Behavior of the $M/M/1$ and $M/M/1/K$ Queues,'' \textit{Studies in Applied Mathematics}, vol. 88, no. 3, pp. 191--240, 1993. doi: 10.1002/SAPM1993883191.
+    \item[\textbf{[3]}] W. A. Massey, E. Ekwedike, R. C. Hampshire, and J. J. Pender, ``A Transient Symmetry Analysis for the $M/M/1/K$ Queue,'' \textit{Queueing Systems}, vol. 103, pp. 1--43, 2023. doi: 10.1007/s11134-022-09849-5.
+    \item[\textbf{[4]}] X. Tan, C. Knessl, and Y. Yang, ``On Finite Capacity Queues with Time Dependent Arrival Rates,'' \textit{Stochastic Processes and their Applications}, vol. 123, no. 6, pp. 2175--2227, 2013. doi: 10.1016/j.spa.2013.02.002.
+    \item[\textbf{[5]}] W. Fischer and K. Meier-Hellstern, ``The Markov-modulated Poisson process (MMPP) cookbook,'' \textit{Performance Evaluation}, vol. 18, no. 2, pp. 149--171, 1993. doi: 10.1016/0166-5316(93)90035-S.
+    \item[\textbf{[6]}] A. Chydzinski, ``Transient Analysis of the $MMPP/G/1/K$ Queue,'' \textit{Telecommunication Systems}, vol. 32, no. 4, pp. 247--262, 2006. doi: 10.1007/s11235-006-9001-5.
+    \item[\textbf{[7]}] F. Machihara, ``First Passage Times of $PH/PH/1/K$ and $PH/PH/1$ Queues,'' \textit{Journal of the Operations Research Society of Japan}, vol. 30, no. 1, pp. 1--26, 1987. doi: 10.15807/jorsj.30.1.
+    \item[\textbf{[8]}] H. Takagi and A. M. K. Tarabia, ``Explicit Probability Density Function for the Length of a Busy Period in an $M/M/1/K$ Queue,'' in \textit{Advances in Queueing Theory and Network Applications}, Springer, 2009, pp. 213--226.
+    \item[\textbf{[9]}] O. Jouini and Y. Dallery, ``Moments of First Passage Times in General Birth-Death Processes,'' \textit{Mathematical Methods of Operations Research}, vol. 68, no. 1, pp. 49--76, 2008. doi: 10.1007/s00186-007-0174-9.
+    \item[\textbf{[10]}] F. R. B. Cruz, M. A. C. Almeida, M. F. S. V. D'Angelo, and T. van Woensel, ``Traffic Intensity Estimation in Finite Markovian Queueing Systems,'' \textit{Mathematical Problems in Engineering}, vol. 2018, Article ID 3018758, 2018. doi: 10.1155/2018/3018758.
+\end{itemize}
+\end{scicard}
+
+\end{frame}
+
+% ============================================================================
+% SLIDE 10 (FRAME 9): THANK YOU / Q&A
+% ============================================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+    \fill[NavyPrimary] (current page.south west) rectangle ([yshift=1.1cm]current page.south east);
+    \fill[AccentBlue] ([yshift=1.1cm]current page.south west) rectangle ([yshift=1.2cm]current page.south east);
+    \node[text=white, font=\footnotesize] at ([yshift=0.55cm]current page.south) {
+        Shyam Lal College, University of Delhi $\bullet$ Department of Mathematics $\bullet$ Academic Session 2026--2027
+    };
+\end{tikzpicture}
+
+\vspace{0.8cm}
+\begin{center}
+    {\Huge\bfseries\textcolor{NavyPrimary}{Thank You}}\\[0.15cm]
+    {\large\textcolor{AccentBlue}{Open for Questions and Discussion}}\\[0.5cm]
+\end{center}
+
+\vspace{0.2cm}
+\begin{center}
+    \begin{minipage}{0.65\textwidth}
+        \begin{scicard}{Implementation \& Documentation}
+            \footnotesize
+            \begin{itemize}\setlength{\itemsep}{4pt}
+                \item Generator Matrix \& Cauchy IVP Verification
+                \item Kolmogorov Forward ODE Solvers
+                \item Transient Subgenerator ($Q_T\mathbf{m}=-\mathbf{1}$) Solver
+                \item Maintained in the Project GitHub Repository
+            \end{itemize}
+        \end{scicard}
+    \end{minipage}
+\end{center}
+\end{frame}
+
+\end{document}

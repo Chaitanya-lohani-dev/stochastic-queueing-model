@@ -1,0 +1,7 @@
+numpy
+scipy
+matplotlib
+Flask>=3.0,<4
+prometheus-client>=0.20,<1
+gunicorn>=22,<24
+pytest>=8,<9

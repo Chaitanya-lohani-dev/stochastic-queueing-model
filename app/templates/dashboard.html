@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CTMC Live Model</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">STOCHASTIC QUEUEING MODEL</p>
+        <h1>CTMC Live Model</h1>
+        <p class="lede">Watch the probability distribution respond to the latest telemetry while k6 generates changing arrival rates.</p>
+      </div>
+      <div class="status"><span id="statusDot"></span><span id="connectionStatus">Connecting…</span><small id="lastUpdated">Waiting for data</small></div>
+    </header>
+
+    <section class="cards">
+      <article class="metric"><span>Latest λ₁ arrival rate</span><strong id="lambda1">—</strong><small id="lambdaSource">No telemetry yet</small></article>
+      <article class="metric"><span>Service rate μ</span><strong id="mu">4.00</strong><small>Configured model input</small></article>
+      <article class="metric"><span>Probability error</span><strong id="error">—</strong><small>Should remain near zero</small></article>
+      <article class="metric"><span>Telemetry events</span><strong id="eventCount">0</strong><small>Recent records observed</small></article>
+    </section>
+
+    <section class="controls panel">
+      <div><label for="capacity">Capacity K</label><input id="capacity" type="number" min="1" max="30" value="5"></div>
+      <div><label for="serviceRate">Service μ</label><input id="serviceRate" type="number" min="0.01" step="0.1" value="4"></div>
+      <div><label for="refresh">Refresh seconds</label><input id="refresh" type="number" min="1" max="30" step="1" value="2"></div>
+      <button id="apply" type="button">Apply model settings</button>
+      <span class="hint">The page recomputes from the newest <code>arrival_rate</code> telemetry.</span>
+    </section>
+
+    <section class="grid">
+      <article class="panel chart-panel wide"><div class="panel-heading"><h2>State probabilities over time</h2><span id="stateLegend">Normal / peak states</span></div><canvas id="stateChart"></canvas></article>
+      <article class="panel chart-panel"><div class="panel-heading"><h2>Queue-length probabilities</h2><span>At final time</span></div><canvas id="queueChart"></canvas></article>
+      <article class="panel chart-panel"><div class="panel-heading"><h2>Traffic regime</h2><span>Normal vs peak</span></div><canvas id="regimeChart"></canvas></article>
+      <article class="panel chart-panel"><div class="panel-heading"><h2>Arrival-rate telemetry</h2><span>Latest records</span></div><canvas id="arrivalChart"></canvas></article>
+    </section>
+
+    <section class="grid lower">
+      <article class="panel"><div class="panel-heading"><h2>Current CTMC parameters</h2><span id="validation">Waiting</span></div><pre id="parameters">Waiting for the API…</pre></article>
+      <article class="panel"><div class="panel-heading"><h2>Recent events</h2><span>SQLite telemetry store</span></div><div id="events" class="events">No events yet.</div></article>
+    </section>
+
+    <footer>Dashboard heartbeats are recorded as <code>dashboard_heartbeat</code> events. Start k6 in a separate terminal to generate arrival-rate traffic.</footer>
+  </main>
+  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>
